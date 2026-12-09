@@ -7,6 +7,7 @@ localize, ScrollFrameMorph, Costume, newCanvas, radians*/
 /*jshint esversion: 11*/
 
 var prefix = 'ftx_';
+    jsPopUp = null;
 
 SnapExtensions.primitives.set(
     prefix+'say(data, size, maxWidth, color)',
@@ -294,6 +295,10 @@ FancyTextMorph.prototype.processLine = function(line, ctx, charCb = () => {}, fr
                 fractionParentheses--;
             }
             if(fractionParentheses === 0){
+				var jsAllowed = Process.prototype.enableJS
+    			if (!jsAllowed) {
+        			throw new Error('JavaScript extensions for Snap!\nare turned off.\nPlease enable them to use\nfancy fractions.');
+    			}
                 this.parsingFraction = false;
                 let fraction = FancyFraction.parse(fractionString);
                 processFrac(fraction);
@@ -742,6 +747,11 @@ FancyFraction.extract = function (aString) {
         }
     });
 
+	var jsAllowed = Process.prototype.enableJS
+	if (!jsAllowed) {
+        throw new Error('JavaScript extensions for Snap!\nare turned off.\nPlease enable them to use\nfancy fractions.');
+    }
+
     var fractions = [];
 
     fractionStrings.forEach(fractionString => {
@@ -752,6 +762,7 @@ FancyFraction.extract = function (aString) {
 };
 
 FancyFraction.parse = function (aString) {
+    // Warning! Evil eval ahead!
     // * All fractions need to be parenthesized
     // * All non-fractional parts of a numerator or denominator need to be
     //   enclosed by brackets and separated by commas
